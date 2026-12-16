@@ -21,10 +21,17 @@ async function sha256hex(text) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+const CORS_HEADERS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
+  'access-control-allow-headers': 'content-type, x-box-key',
+  'access-control-max-age': '86400',
+};
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS_HEADERS },
   });
 }
 
@@ -124,6 +131,7 @@ async function handleAttachment(env, request, url, id, index) {
       'content-type': att.mimeType || 'application/octet-stream',
       'content-disposition': `attachment; filename="${filename}"`,
       'cache-control': 'no-store',
+      ...CORS_HEADERS,
     },
   });
 }
@@ -153,6 +161,9 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     try {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: CORS_HEADERS });
+      }
       if (path.startsWith('/api/')) {
         await ensureSchema(env);
         if (path === '/api/new' && request.method === 'POST') return handleNew(env, request);
