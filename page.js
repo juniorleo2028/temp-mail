@@ -39,6 +39,9 @@ export const PAGE = `<!DOCTYPE html>
   .toolbar .btn { padding: 9px 13px; font-size: 13px; }
   .status-line { margin-top: 12px; font-size: 13px; color: var(--muted); }
   .status-line .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 6px; vertical-align: 1px; }
+  .domain-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .domain-opt { border: 1px solid var(--border); background: var(--field); color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; cursor: pointer; }
+  .domain-opt.active { color: var(--accent); border-color: var(--accent); background: var(--tile); font-weight: 700; }
   .save-box { display: none; margin-top: 14px; background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
   .save-box.show { display: block; }
   .save-box p { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
@@ -104,6 +107,7 @@ export const PAGE = `<!DOCTYPE html>
 
   <section class="card">
     <h2>Your temporary email address</h2>
+    <div class="domain-row" id="domainRow"></div>
     <div class="addr-row">
       <div class="addr-field" id="addrField">Generating…</div>
       <button class="btn btn-primary" id="copyBtn" type="button">Copy</button>
@@ -179,6 +183,26 @@ export const PAGE = `<!DOCTYPE html>
   });
 
   var box = null; // {address, token}
+  var DOMAINS = ['smartcreatortool.loc.cc', 'smartcreatortool.cv'];
+  var selectedDomain = DOMAINS[0];
+
+  function renderDomains() {
+    var row = $('domainRow');
+    row.innerHTML = '';
+    DOMAINS.forEach(function (d) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'domain-opt' + (d === selectedDomain ? ' active' : '');
+      b.textContent = '@' + d;
+      b.addEventListener('click', function () {
+        if (d === selectedDomain) return;
+        selectedDomain = d;
+        renderDomains();
+        newBox();
+      });
+      row.appendChild(b);
+    });
+  }
   var currentMsgId = null;
   var countdown = 10;
   var timer = null;
@@ -298,11 +322,14 @@ export const PAGE = `<!DOCTYPE html>
 
   function newBox() {
     $('addrField').textContent = 'Generating…';
-    return fetch('/api/new', { method: 'POST' })
+    return fetch('/api/new', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ domain: selectedDomain }) })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data.error) throw new Error(data.error);
         box = { address: data.address, token: data.token };
+        if (data.domains && data.domains.length) { DOMAINS = data.domains; }
+        if (data.domain) selectedDomain = data.domain;
+        renderDomains();
         showBox();
         closeReader();
         return refresh();
@@ -391,6 +418,7 @@ export const PAGE = `<!DOCTYPE html>
       .catch(function (e) { toast('Delete failed: ' + e.message); });
   });
 
+  renderDomains();
   var existing = loadBox();
   if (existing) {
     box = existing;

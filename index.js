@@ -54,6 +54,11 @@ async function authMailbox(env, request, address) {
   return (await sha256hex(key)) === row.token_hash;
 }
 
+function domainList(env) {
+  const raw = env.DOMAINS || env.DOMAIN || 'smartcreatortool.loc.cc';
+  return raw.split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
+}
+
 async function handleNew(env, request) {
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   const hour = Math.floor(Date.now() / 3600000);
@@ -62,7 +67,14 @@ async function handleNew(env, request) {
   if (count >= 30) return json({ error: 'Too many mailboxes created. Try again later.' }, 429);
   await env.KV.put(rlKey, String(count + 1), { expirationTtl: 3600 });
 
-  const domain = env.DOMAIN || 'smartcreatortool.loc.cc';
+  const domains = domainList(env);
+  let domain = domains[0];
+  try {
+    const body = await request.json();
+    if (body && body.domain && domains.includes(String(body.domain).toLowerCase())) {
+      domain = String(body.domain).toLowerCase();
+    }
+  } catch (e) { /* no body: use default domain */ }
   for (let attempt = 0; attempt < 12; attempt++) {
     const local = `${WORDS_A[randInt(WORDS_A.length)]}.${WORDS_B[randInt(WORDS_B.length)]}${1000 + randInt(9000)}`;
     const address = `${local}@${domain}`;
@@ -71,7 +83,7 @@ async function handleNew(env, request) {
       await env.DB.prepare('INSERT INTO mailboxes (address, token_hash, created_at) VALUES (?, ?, ?)')
         .bind(address, await sha256hex(token), Date.now())
         .run();
-      return json({ address, token });
+      return json({ address, token, domain, domains });
     } catch (e) {
       if (!String(e).includes('UNIQUE')) throw e;
     }
