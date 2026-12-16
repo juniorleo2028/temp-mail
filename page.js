@@ -77,6 +77,13 @@ export const PAGE = `<!DOCTYPE html>
   .feature p { font-size: 13px; color: var(--muted); line-height: 1.55; }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 26px 0 10px; }
   @media (max-width: 560px) { .hero h1 { font-size: 27px; } .card { padding: 16px; } }
+  html.light { --bg: #F4F8F9; --card: #FFFFFF; --field: #EEF4F6; --border: #D7E2E7; --accent: #0BB5CF; --accent-dark: #04222B; --hover: #E4EEF1; --tile: #E0F7FC; --text: #0B1C22; --muted: #5A707A; --danger: #D64545; }
+  html.light header { background: #FFFFFF; }
+  html.light .btn-primary { background: #13DCF6; border-color: #13DCF6; }
+  html.light .btn-primary:hover { background: #4AE6F9; }
+  html.light .save-row input { background: #FFFFFF; }
+  .theme-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; width: 36px; height: 36px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .theme-btn:hover { background: var(--hover); }
 </style>
 </head>
 <body>
@@ -85,6 +92,7 @@ export const PAGE = `<!DOCTYPE html>
     <div class="logo-tile">&#9993;</div>
     <div class="brand">Disposable Mail<small>instant temp inbox</small></div>
     <div class="domain-chip">smartcreatortool.loc.cc</div>
+    <button class="theme-btn" id="themeBtn" type="button" title="Switch theme" aria-label="Switch theme">&#9728;</button>
   </div>
 </header>
 <div class="wrap">
@@ -157,6 +165,19 @@ export const PAGE = `<!DOCTYPE html>
 
 <script>
 (function () {
+  var themeBtn = document.getElementById('themeBtn');
+  function applyTheme(t) {
+    document.documentElement.classList.toggle('light', t === 'light');
+    themeBtn.innerHTML = t === 'light' ? '&#9790;' : '&#9728;';
+    try { localStorage.setItem('tempmail-theme', t); } catch (e) {}
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('tempmail-theme'); } catch (e) {}
+  applyTheme(savedTheme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  themeBtn.addEventListener('click', function () {
+    applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
+  });
+
   var box = null; // {address, token}
   var currentMsgId = null;
   var countdown = 10;
