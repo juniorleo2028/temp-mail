@@ -13,3 +13,4 @@ database_id = "b2433af1-62b5-4ef1-b7c7-9e1fc9c797b4"
 [[kv_namespaces]]
 binding = "KV"
 id = "1960e8a3e9a647959d1ed59e8dffbfc7"
+# deploy trigger 2026-12-16 (CORS + theme toggle)
