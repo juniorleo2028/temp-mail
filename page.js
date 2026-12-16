@@ -173,7 +173,7 @@ export const PAGE = `<!DOCTYPE html>
   }
   var savedTheme = null;
   try { savedTheme = localStorage.getItem('tempmail-theme'); } catch (e) {}
-  applyTheme(savedTheme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  applyTheme(savedTheme || 'dark');
   themeBtn.addEventListener('click', function () {
     applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
   });
