@@ -1,0 +1,15 @@
+name = "temp-mail"
+main = "index.js"
+compatibility_date = "2025-06-04"
+
+[vars]
+DOMAIN = "smartcreatortool.loc.cc"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "temp-mail-db"
+database_id = "b2433af1-62b5-4ef1-b7c7-9e1fc9c797b4"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "1960e8a3e9a647959d1ed59e8dffbfc7"
