@@ -49,7 +49,10 @@ export const PAGE = `<!DOCTYPE html>
   .header-in { max-width: 1000px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
   .header-bar { position: relative; border-bottom: 1px solid var(--card-border); background-image: linear-gradient(var(--card-tint), var(--card-tint)), var(--bgimg); background-size: auto, cover; background-position: center, center; background-attachment: scroll, fixed; }
   .header-in { position: relative; z-index: 2; }
-  .logo-kc { width: 40px; height: 40px; flex: none; }
+  @property --kc-a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  .logo-kc { width: 40px; height: 40px; flex: none; border-radius: 11px; padding: 2.5px; background: conic-gradient(from var(--kc-a), #38bdf8, #2563eb, #7dd3fc, #1d4ed8, #38bdf8); animation: kc-spin 4s linear infinite; box-shadow: 0 4px 14px rgba(37,99,235,.35); }
+  @keyframes kc-spin { to { --kc-a: 360deg; } }
+  .logo-kc-in { width: 100%; height: 100%; border-radius: 9px; background: rgba(7,32,64,.78); color: #fff; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; letter-spacing: .5px; }
   .brand { font-size: 16px; font-weight: 700; }
   .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
   .header-spacer { flex: 1; }
@@ -131,7 +134,7 @@ export const PAGE = `<!DOCTYPE html>
 <header>
   <div class="header-bar">
     <div class="header-in">
-      <svg class="logo-kc" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kcgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="13" fill="rgba(7,32,64,.55)" stroke="url(#kcgrad)" stroke-width="3.5"/><text x="32" y="42" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="#ffffff" text-anchor="middle">KC</text></svg>
+      <div class="logo-kc" aria-hidden="true"><div class="logo-kc-in">KC</div></div>
       <div class="brand">Disposable Mail<small>instant temp inbox</small></div>
       <div class="header-spacer"></div>
       <button class="theme-btn" id="themeBtn" type="button" title="Switch theme" aria-label="Switch theme">&#9728;</button>
