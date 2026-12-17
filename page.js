@@ -76,8 +76,15 @@ export const PAGE = `<!DOCTYPE html>
   .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
   .domain-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
   .domain-row label { font-size: 13px; color: var(--muted); font-weight: 600; }
-  .domain-select { appearance: none; -webkit-appearance: none; background: var(--btn-bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 10px; padding: 9px 34px 9px 13px; font-size: 14px; font-family: ui-monospace, Menlo, Consolas, monospace; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2338bdf8' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
-  .domain-select option { color: #0B2A4A; }
+  .dd { position: relative; }
+  .dd-btn { appearance: none; -webkit-appearance: none; background: var(--btn-bg); color: var(--text); border: 1px solid var(--card-border); border-radius: 10px; padding: 9px 13px; font-size: 14px; font-family: ui-monospace, Menlo, Consolas, monospace; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+  .dd-btn:hover { background: var(--btn-hover); }
+  .dd-menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 100%; z-index: 30; border-radius: 12px; border: 1px solid var(--card-border); padding: 6px; display: none; box-shadow: var(--shadow); background-image: linear-gradient(var(--card-tint), var(--card-tint)), var(--bgimg); background-size: auto, cover; background-position: center, center; background-attachment: scroll, fixed; }
+  .dd.open .dd-menu { display: block; }
+  .dd-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; white-space: nowrap; }
+  .dd-item:hover { background: var(--btn-hover); }
+  .dd-item.sel { background: linear-gradient(120deg, rgba(56,189,248,.35), rgba(37,99,235,.35)); font-weight: 700; }
+  .dd-item .tick { color: var(--accent); font-weight: 800; }
   .addr-row { display: flex; gap: 10px; flex-wrap: wrap; }
   .addr-field { flex: 1 1 260px; background: var(--field); border: 1px solid var(--card-border); border-radius: 10px; padding: 13px 14px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; color: var(--field-text); font-weight: 600; word-break: break-all; display: flex; align-items: center; }
   .btn { border: 1px solid var(--card-border); background: var(--btn-bg); color: var(--text); border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -152,8 +159,11 @@ export const PAGE = `<!DOCTYPE html>
     <div class="glass-in card-pad">
       <h2>Your temporary email address</h2>
       <div class="domain-row">
-        <label for="domainSelect">Domain</label>
-        <select class="domain-select" id="domainSelect"></select>
+        <label>Domain</label>
+        <div class="dd" id="domainDd">
+          <button type="button" class="dd-btn" id="domainBtn" aria-haspopup="listbox" aria-expanded="false"><span id="domainBtnText">@smartcreatortool.loc.cc</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" stroke="#38bdf8" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+          <div class="dd-menu" id="domainMenu" role="listbox"></div>
+        </div>
       </div>
       <div class="addr-row">
         <div class="addr-field" id="addrField">Generating…</div>
@@ -237,15 +247,35 @@ export const PAGE = `<!DOCTYPE html>
   var selectedDomain = DOMAINS[0];
 
   function renderDomains() {
-    var sel = $('domainSelect');
-    sel.innerHTML = '';
+    $('domainBtnText').textContent = '@' + selectedDomain;
+    var menu = $('domainMenu');
+    menu.innerHTML = '';
     DOMAINS.forEach(function (d) {
-      var o = document.createElement('option');
-      o.value = d;
-      o.textContent = '@' + d;
-      if (d === selectedDomain) o.selected = true;
-      sel.appendChild(o);
+      var item = document.createElement('div');
+      item.className = 'dd-item' + (d === selectedDomain ? ' sel' : '');
+      item.setAttribute('role', 'option');
+      var name = document.createElement('span');
+      name.textContent = '@' + d;
+      item.appendChild(name);
+      if (d === selectedDomain) {
+        var tick = document.createElement('span');
+        tick.className = 'tick';
+        tick.textContent = '✓';
+        item.appendChild(tick);
+      }
+      item.addEventListener('click', function () {
+        closeDomainMenu();
+        if (d === selectedDomain) return;
+        selectedDomain = d;
+        renderDomains();
+        newBox();
+      });
+      menu.appendChild(item);
     });
+  }
+  function closeDomainMenu() {
+    $('domainDd').classList.remove('open');
+    $('domainBtn').setAttribute('aria-expanded', 'false');
   }
   var currentMsgId = null;
   var countdown = 10;
@@ -253,11 +283,14 @@ export const PAGE = `<!DOCTYPE html>
 
   var $ = function (id) { return document.getElementById(id); };
 
-  $('domainSelect').addEventListener('change', function () {
-    var d = this.value;
-    if (d === selectedDomain) return;
-    selectedDomain = d;
-    newBox();
+  $('domainBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var dd = $('domainDd');
+    var open = dd.classList.toggle('open');
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', function (e) {
+    if (!$('domainDd').contains(e.target)) closeDomainMenu();
   });
 
   function toast(text) {
